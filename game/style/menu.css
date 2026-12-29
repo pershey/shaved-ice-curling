@@ -1,0 +1,23 @@
+#menu { position: absolute; inset: 0; display: none; overflow: auto; background: rgba(255, 226, 170, .28); }
+#menu.up { display: grid; place-items: center; }
+.sheet { width: calc(var(--u) * 960); background: var(--cream); border: calc(var(--u) * 8) solid #fff; border-radius: calc(var(--u) * 28); padding: calc(var(--u) * 22) calc(var(--u) * 34) calc(var(--u) * 26); box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 40) rgba(60, 25, 5, .5); }
+.sheet h1 { margin: 0; font-size: calc(var(--u) * 66); line-height: 1; letter-spacing: -.01em; }
+.sheet h1 b { color: var(--cherry); }
+.sheet h1 i { font-style: normal; color: #1f9be6; }
+.sheet h2 { margin: 0 0 calc(var(--u) * 10); font-size: calc(var(--u) * 34); }
+.sheet .rule { font-size: calc(var(--u) * 21); margin: calc(var(--u) * 10) 0 calc(var(--u) * 16); line-height: 1.35; }
+.choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 11); }
+.choices.two { grid-template-columns: repeat(2, 1fr); }
+.choices.six { grid-template-columns: repeat(6, 1fr); }
+.choices button { font: inherit; text-align: left; color: var(--ink); background: #fff; border: calc(var(--u) * 4) solid #f0d9ae; border-radius: calc(var(--u) * 14); padding: calc(var(--u) * 9) calc(var(--u) * 12); font-size: calc(var(--u) * 20); cursor: pointer; min-height: calc(var(--u) * 58); }
+.choices button:hover, .choices button:focus-visible { border-color: #ff7a3d; outline: none; transform: translateY(calc(var(--u) * -2)); }
+.choices button small { display: block; font-size: calc(var(--u) * 14); font-weight: 400; margin-top: calc(var(--u) * 3); line-height: 1.25; }
+.choices button.done { border-color: #52b788; }
+.choices button.shut { opacity: .45; cursor: default; }
+.choices .swatch { display: flex; gap: calc(var(--u) * 4); margin-bottom: calc(var(--u) * 5); }
+.choices .swatch i { width: calc(var(--u) * 20); height: calc(var(--u) * 20); border-radius: 50%; border: calc(var(--u) * 2) solid rgba(0, 0, 0, .12); }
+.foot { display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 16); align-items: center; font-size: calc(var(--u) * 17); flex-wrap: wrap; }
+.foot button { font: inherit; background: #ffe9bf; border: 0; border-radius: calc(var(--u) * 11); padding: calc(var(--u) * 8) calc(var(--u) * 15); cursor: pointer; color: var(--ink); }
+.foot button.on { background: #ff7a3d; color: #fff; }
+.foot button:focus-visible { outline: calc(var(--u) * 3) solid #243447; }
+.keys { columns: 2; font-size: calc(var(--u) * 18); line-height: 1.6; margin: 0; padding-left: calc(var(--u) * 22); }
