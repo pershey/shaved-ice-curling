@@ -2,6 +2,7 @@
 import { WEIGHTS } from '../shot/weight-for-each-shot.js';
 import { priceBothCalls, foresee } from '../shot/slim-or-fat-call.js';
 import { startThinking, thinkOn, throwByHand } from '../rivals/choose-the-call.js';
+import { guardsUnderRule, guardWasTaken } from '../rules/free-guard-rule.js';
 import { newGauge } from '../shot/release-gauge.js';
 import { SHEET, FAR_HOG, BACK_LINE } from '../rules/sheet-lines.js';
 import { throwStone } from './sweep-it-home.js';
@@ -78,6 +79,8 @@ export const callTheShot = {
   price(g) {
     const { turn } = g;
     turn.prices = priceBothCalls(g.world, turn.stone, turn.mark, turn.weight, turn.spin);
+    turn.safe = guardsUnderRule(g.world.stones, turn.team, g.match.stoneNo);
+    for (const p of Object.values(turn.prices)) p.undone = guardWasTaken(turn.safe, p.world.gone);
     turn.stale = false;
     turn.sinceLook = 0;
   },

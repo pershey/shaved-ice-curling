@@ -13,13 +13,13 @@ export function readHouse(stones, team, stonesLeft, holdsHammer) {
   value += cover(stones, count) * (count.scorer === team ? 1 : -1) * 1.6;
   // The hammer side wants the middle open; the scoop side wants it crowded.
   const clutter = stones.filter((s) => isGuard(s) && Math.abs(s.y) < 0.8).reduce((a, s) => a + s.r * 2, 0);
-  return value + clutter * (holdsHammer ? -0.6 : 2.8) * Math.min(1, stonesLeft / 8);
+  return value + clutter * (holdsHammer ? -0.6 : 5.5) * Math.min(1, stonesLeft / 8);
 }
 
 /** Close is good, and a fat stone is worth more: it takes two knocks to shift. */
 function nearness(stones, team) {
   let sum = 0;
-  for (const s of stones) if (inHouse(s)) sum += (s.team === team ? 1 : -1) * (1.2 - gapToButton(s) / RINGS.twelve) * (0.8 + s.coat * 1.3);
+  for (const s of stones) if (inHouse(s)) sum += (s.team === team ? 1 : -1) * (1.2 - gapToButton(s) / RINGS.twelve) * (0.8 + s.coat * 0.9);
   return sum;
 }
 

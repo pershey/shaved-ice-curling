@@ -11,6 +11,7 @@ import { TEAMS } from '../view/teams.js';
 
 const PUFF_A_SECOND = 0.1;
 const LOOK_EVERY = 0.13;
+const HAND_STILL = 26, BOTH_SIDES = 0.4;
 
 export function throwStone(g, thrown) {
   const { turn, world } = g;
@@ -28,7 +29,7 @@ export function throwStone(g, thrown) {
 export const sweepItHome = {
   enter(g) {
     const { turn } = g;
-    Object.assign(turn, { puff: 1, offset: null, sweptFor: 0, clock: 0, sinceLook: 1, knocked: false, cracked: [] });
+    Object.assign(turn, { puff: 1, offset: null, sweptFor: 0, clock: 0, sinceLook: 1, knocked: false, cracked: [], steering: false, handAt: null });
     turn.crew = g.sides[turn.team].skip ? newRivalSweepers(turn.call) : null;
     g.hint = turn.crew ? '' : 'Hold to sweep. Mouse above the stone clears its upper half, and the ice left below drags it down. Shift hurries.';
     g.sound.slideOff();
@@ -36,6 +37,7 @@ export const sweepItHome = {
 
   step(g, dt, input) {
     const { turn, world } = g, stone = turn.stone;
+    turn.handAt ||= { px: input.px, py: input.py };
     const hurry = input.down.has('ShiftLeft') || input.down.has('ShiftRight') ? 3 : turn.crew ? 1.3 : 1;
     turn.clock = Math.min(0.12, turn.clock + dt * hurry);
     while (turn.clock >= TICK) {
@@ -75,9 +77,12 @@ export const sweepItHome = {
     const up = input.down.has('KeyW') || input.down.has('ArrowUp'), low = input.down.has('KeyS') || input.down.has('ArrowDown');
     if (!(input.hold || up || low) || turn.puff <= 0) return null;
     if (up !== low) return up ? -BRUSH_REACH : BRUSH_REACH;
+    // The mouse still rests on the called mark after a throw: until it moves, holding means the whole width.
+    if (Math.hypot(input.px - turn.handAt.px, input.py - turn.handAt.py) > HAND_STILL) turn.steering = true;
+    if (!turn.steering) return 0;
     const across = input.spot.y - stone.y;
-    if (Math.abs(across) < 0.22) return 0;
-    return Math.sign(across) * BRUSH_REACH * Math.min(1, (Math.abs(across) - 0.22) * 3);
+    if (Math.abs(across) < BOTH_SIDES) return 0;
+    return Math.sign(across) * BRUSH_REACH * Math.min(1, (Math.abs(across) - BOTH_SIDES) * 3);
   },
 
   knocks(g) {

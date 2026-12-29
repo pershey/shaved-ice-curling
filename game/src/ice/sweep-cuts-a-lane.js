@@ -4,6 +4,7 @@ import { BARE, CELL, COLS, ROWS, addDepth, colAt, rowAt } from './shaved-ice-she
 export const BRUSH_HALF = 0.25;
 export const BRUSH_REACH = 0.24;
 const NEAR = 0.06, FAR = 0.62, BITE = 19;
+const PACKED = 1.7, SKIM = 1.2;
 
 /** One tick of scrubbing. offset is metres to the stone's right; returns how much ice was cleared. */
 export function sweepAhead(ice, stone, offset, dt, power = 1) {
@@ -16,7 +17,7 @@ export function sweepAhead(ice, stone, offset, dt, power = 1) {
   const reachX = Math.abs(dx) * long + Math.abs(dy) * BRUSH_HALF + CELL, reachY = Math.abs(dy) * long + Math.abs(dx) * BRUSH_HALF + CELL;
   const c0 = Math.max(0, colAt(px - reachX)), c1 = Math.min(COLS - 1, colAt(px + reachX));
   const r0 = Math.max(0, rowAt(py - reachY)), r1 = Math.min(ROWS - 1, rowAt(py + reachY));
-  const keep = Math.exp(-BITE * power * dt);
+  const keep = Math.exp(-BITE * power * dt), skim = Math.exp(-SKIM * power * dt);
   let cleared = 0;
   for (let row = r0; row <= r1; row++) {
     const y = (row + 0.5) * CELL - 2.4 - stone.y;
@@ -26,7 +27,8 @@ export function sweepAhead(ice, stone, offset, dt, power = 1) {
       if (along < stone.r + NEAR || along > stone.r + FAR || Math.abs(across) > BRUSH_HALF) continue;
       const i = row * COLS + col, was = ice[i];
       if (was <= BARE) continue;
-      ice[i] = BARE + (was - BARE) * keep;
+      // A heap is packed: the brush only skims it, so nobody scrubs a scoop away in one pass.
+      ice[i] = was > PACKED ? PACKED + (was - PACKED) * skim : BARE + (was - BARE) * keep;
       cleared += was - ice[i];
     }
   }

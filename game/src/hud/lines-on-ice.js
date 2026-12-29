@@ -78,13 +78,18 @@ export function buildChalk(canvas, stage) {
       ring(turn.scoop.x, turn.scoop.y, SCOOP_RADIUS, TEAMS[turn.team].colour, 5, [], 'rgba(255,255,255,.55)');
       tag(turn.scoop.x, turn.scoop.y, [`${TEAMS[turn.team].name}'S SCOOP`, 'one heap, anywhere'], TEAMS[turn.team].dark, 0, 96);
     },
-    call({ turn }) {
+    call(g) {
+      const { turn } = g;
       if (!turn.prices) return;
       const { slim, fat } = turn.prices;
       for (const [p, on, colour] of [[slim, turn.slim, SWEEP], [fat, !turn.slim, LEAVE]].sort((a, b) => a[1] - b[1])) {
         if (!p) continue;
         path(p.line, colour, on ? 6 : 3, on ? [] : [4, 12]);
         if (!p.lost) ring(p.rest.x, p.rest.y, p.rest.r, colour, on ? 5 : 3, on ? [] : [8, 8], on ? 'rgba(255,255,255,.4)' : null);
+      }
+      for (const s of g.world.stones) if (turn.safe && turn.safe.includes(s.id)) {
+        ring(s.x, s.y, s.r + 0.07, '#5b6673', 4, [4, 9]);
+        if (slim?.undone || fat?.undone) tag(s.x, s.y, ['PROTECTED', 'until stone six'], '#5b6673', 0, s.y > 0 ? 88 : -88);
       }
       if (turn.mark) {
         const [px, py] = at(turn.mark.x, turn.mark.y);

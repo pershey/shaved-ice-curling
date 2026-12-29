@@ -5,7 +5,7 @@ export const WEIGHTS = [
   { key: 'draw', name: 'DRAW', past: 0, say: 'stops on the mark' },
   { key: 'tap', name: 'TAP', past: 1.3, say: 'arrives with a nudge left' },
   { key: 'hit', name: 'TAKE-OUT', past: 4.2, say: 'clears a stone and may stay' },
-  { key: 'peel', name: 'PEEL', past: 8, say: 'clears everything, itself too' },
+  { key: 'peel', name: 'PEEL', past: 8, say: 'clears a slim stone, itself too' },
 ];
 
 export const gaugeToSpeed = (g) => SLOWEST + (FASTEST - SLOWEST) * g;

@@ -23,3 +23,5 @@
 #banner h1 { display: inline-block; margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 34); font-size: calc(var(--u) * 60); color: #fff; background: #e5262f; border: calc(var(--u) * 6) solid #fff; border-radius: calc(var(--u) * 20); box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 16) rgba(60, 25, 5, .45); transform: rotate(-1.5deg); }
 #banner p { margin: calc(var(--u) * 10) auto 0; width: fit-content; font-size: calc(var(--u) * 24); background: #fff; padding: calc(var(--u) * 5) calc(var(--u) * 20); border-radius: calc(var(--u) * 14); }
 #banner p:empty { display: none; }
+.call .puff { height: calc(var(--u) * 7); margin-top: calc(var(--u) * 4); border-radius: calc(var(--u) * 4); background: rgba(36, 52, 71, .18); overflow: hidden; }
+.call .puff i { display: block; height: 100%; background: #1479b8; }

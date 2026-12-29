@@ -2,12 +2,15 @@
 import { solveThrow } from '../shot/aim-at-a-mark.js';
 import { foresee } from '../shot/slim-or-fat-call.js';
 import { guardWasTaken, guardsUnderRule } from '../rules/free-guard-rule.js';
+import { countHouse } from '../rules/count-the-house.js';
 import { listShots } from './list-the-shots.js';
 import { readHouse } from './read-the-house.js';
 
-export function startThinking(world, stone, skip, { throwNo, stonesLeft, holdsHammer }) {
+const KEEP_HAMMER = 12;
+
+export function startThinking(world, stone, skip, { throwNo, stonesLeft, holdsHammer, lead = 0, endsLeft = 0 }) {
   return {
-    world, stone, skip, throwNo, stonesLeft, holdsHammer, at: 0, best: [], tried: 0,
+    world, stone, skip, throwNo, stonesLeft, holdsHammer, lead, endsLeft, at: 0, best: [], tried: 0,
     shots: listShots(world, stone.team, stonesLeft),
     safe: guardsUnderRule(world.stones, stone.team, throwNo),
   };
@@ -20,7 +23,7 @@ export function thinkOn(mind, budgetMs) {
     const shot = mind.shots[mind.at++];
     const call = solveThrow(mind.world, mind.stone, shot.mark, shot.weight, shot.spin, shot.slim);
     call.what = shot.what;
-    mind.best.push({ call, value: worth(mind, call) + taste(mind.skip, call, mind.stonesLeft) });
+    mind.best.push({ call, value: worth(mind, call) + taste(mind, call) });
     mind.tried++;
     if (performance.now() > until) return null;
   }
@@ -38,13 +41,19 @@ export function thinkOn(mind, budgetMs) {
 function worth(mind, call) {
   const seen = foresee(mind.world, mind.stone, call, false);
   if (guardWasTaken(mind.safe, seen.world.gone)) return -30;
-  return readHouse(seen.world.stones, mind.stone.team, mind.stonesLeft - 1, mind.holdsHammer);
+  const value = readHouse(seen.world.stones, mind.stone.team, mind.stonesLeft - 1, mind.holdsHammer);
+  // With the last stone and ends to come, a blank keeps the hammer: better than one point, worse than two.
+  const blank = mind.stonesLeft === 1 && mind.holdsHammer && mind.endsLeft > 0 && mind.lead >= 0 && countHouse(seen.world.stones).scorer === null;
+  return blank ? KEEP_HAMMER : value;
 }
 
-/** What this skip likes. Early in an end nobody is in a hurry to clear the sheet. */
-function taste(skip, call, stonesLeft) {
+/** What this skip likes. Early in an end nobody is in a hurry to clear the sheet, unless the lead is worth sitting on. */
+function taste({ skip, stonesLeft, holdsHammer, lead, endsLeft }, call) {
   const hits = call.weight === 'draw' ? 0 : call.weight === 'tap' ? 0.7 : 1;
-  return (call.slim ? skip.slim : skip.fat) + hits * (skip.hit - Math.min(2.6, stonesLeft * 0.26));
+  const late = endsLeft <= 2 ? Math.max(-1.2, Math.min(1.2, lead * 0.4)) : 0;
+  // A wall is a plan: worth most to the scoop side, early, and to whoever is chasing.
+  const wall = call.what === 'guard' && stonesLeft > 6 ? (holdsHammer ? 0 : 1.6) + (lead < 0 ? 0.8 : 0) : 0;
+  return wall + (call.slim ? skip.slim : skip.fat) + hits * (skip.hit + late - Math.min(2.6, stonesLeft * 0.26));
 }
 
 const NERVES = 2.6;

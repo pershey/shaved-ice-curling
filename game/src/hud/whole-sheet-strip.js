@@ -30,6 +30,13 @@ export function drawStrip(canvas, g) {
   for (const x of [NEAR_HOG, FAR_HOG]) c.fillRect(X(x) - 2, 0, 4, H);
   c.fillRect(X(TEE), 0, 1.5, H); c.fillRect(X(BACK_LINE), 0, 1.5, H);
   c.globalAlpha = 1;
+  // Where a running stone is headed, long before the house comes into the big picture.
+  const ahead = g.phase === 'run' && g.turn.ahead;
+  if (ahead) for (const [p, colour] of [[ahead.left, '#d2601a'], [ahead.swept, '#0f7fc4']]) {
+    if (p.out) continue;
+    c.strokeStyle = colour; c.lineWidth = 4;
+    c.beginPath(); c.arc(X(p.x), Y(p.y), p.r * sx + 4, 0, 7); c.stroke();
+  }
   for (const s of g.world.stones) {
     c.fillStyle = '#ffffff'; c.strokeStyle = '#46525f'; c.lineWidth = 2;
     c.beginPath(); c.arc(X(s.x), Y(s.y), s.r * sx * 1.25 + 2, 0, 7); c.fill(); c.stroke();

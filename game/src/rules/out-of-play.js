@@ -4,7 +4,7 @@ import { SHEET, FAR_HOG, BACK_LINE } from './sheet-lines.js';
 export function whyOut(stone) {
   if (stone.x - stone.r > BACK_LINE) return 'through the back';
   if (Math.abs(stone.y) + stone.r > SHEET.half) return 'off the side';
-  if (stone.x > FAR_HOG + stone.r * 0.2) stone.crossedHog = true;
+  if (stone.x - stone.r > FAR_HOG) stone.crossedHog = true;
   if (!stone.moving && !stone.crossedHog) return 'short of the hog line';
   return null;
 }

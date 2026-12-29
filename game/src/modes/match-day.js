@@ -56,10 +56,14 @@ export function buildMatchDay(parts) {
       const team = throwerOf(g.match.stoneNo, g.match.hammer);
       g.turn = { team, stone: newStone(g.match.end * 100 + g.match.stoneNo, team, 0, 0) };
       if (isLastStone(g.match.stoneNo, g.match.stonesAnEnd)) g.shout('LAST STONE', `${TEAMS[team].name} throws the hammer.`);
+      else if (!g.problem && !g.sides[1].skip) g.shout(`${TEAMS[team].name} TO THROW`, g.sides[team].name);
       g.go('call');
     },
 
-    stoneFacts: () => ({ throwNo: g.match.stoneNo, stonesLeft: g.match.stonesAnEnd - g.match.stoneNo, holdsHammer: g.turn.team === g.match.hammer }),
+    stoneFacts: () => ({
+      throwNo: g.match.stoneNo, stonesLeft: g.match.stonesAnEnd - g.match.stoneNo, holdsHammer: g.turn.team === g.match.hammer,
+      lead: total(g.match, g.turn.team) - total(g.match, 1 - g.turn.team), endsLeft: g.match.ends - g.match.end,
+    }),
     lying: (team) => lying(g.world.stones, team),
 
     go(name) { g.phase = name; PHASES[name].enter(g); },

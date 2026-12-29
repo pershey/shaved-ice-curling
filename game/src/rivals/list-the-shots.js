@@ -30,6 +30,8 @@ export function listShots(world, team, stonesLeft) {
     if (s.team === team && isGuard(s)) call('raise', s.x, s.y, 'tap', false, [1]);
   }
 
+  // Nothing worth one point? Throw it through a clean house and keep the hammer.
+  if (stonesLeft === 1) call('through', TEE, 1.2, 'peel', true, [1]);
   if (stonesLeft > 1) {
     const mine = count.scorer === team ? count.counting[0] : null;
     const y = mine ? mine.y * 0.8 : 0;

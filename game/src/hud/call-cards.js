@@ -12,7 +12,8 @@ function whereItStops(p) {
   const gap = Math.hypot(x - TEE, y);
   if (gap < 0.35) return '<b>on the button</b>';
   if (gap < 1.83) return `${metres(gap)} from the button`;
-  return x < TEE ? `guard, <b>${metres(TEE - x)} short</b>` : `${metres(x - TEE)} long`;
+  if (gap - (p.rest || p).r <= 1.83) return 'biting the house';
+  return x < TEE ? `<b>${metres(TEE - x)} short</b>` : `${metres(x - TEE)} long`;
 }
 
 function countWords(lies) {
@@ -20,21 +21,23 @@ function countWords(lies) {
   return lies > 0 ? `counts ${lies}` : `they count ${-lies}`;
 }
 
-function card(kind, title, p, on) {
+/** puff is how much breath the sweepers have left, shown only on the card that spends it. */
+function card(kind, title, p, on, puff = null) {
   if (!p) return '';
   const s = p.rest || p;
-  const extra = p.taken ? `takes out <b>${p.taken}</b>, ` : '';
-  return `<div class="call ${kind}${on ? ' on' : ''}"><h3>${title}<small>${countWords(p.lies)}</small></h3><p>${widthInCm(s)} cm wide, ${weightInKg(s)} kg</p><p>${extra}${whereItStops(p)}</p></div>`;
+  const end = p.undone ? '<b>protected guard: it goes back</b>' : `${p.taken ? `takes <b>${p.taken}</b>, ` : ''}${whereItStops(p)}`;
+  const breath = puff === null ? '' : `<div class="puff"><i style="width:${Math.round(puff * 100)}%"></i></div>`;
+  return `<div class="call ${kind}${on ? ' on' : ''}"><h3>${title}<small>${p.undone ? '' : countWords(p.lies)}</small></h3><p>${widthInCm(s)} cm wide, ${weightInKg(s)} kg</p><p>${end}</p>${breath}</div>`;
 }
 
-function gauge(turn) {
+function gauge(turn, mine = true) {
   const call = turn.call || (turn.prices && (turn.slim ? turn.prices.slim : turn.prices.fat)?.call);
   if (!call) return '';
   const name = WEIGHTS.find((w) => w.key === (turn.weight || call.weight)).name;
   const set = turn.thrown ? turn.thrown.speed : null;
   const needle = set !== null ? speedToGauge(set) : turn.gauge ? turn.gauge.at : null;
   const r = turn.report;
-  const right = r && r.set ? (r.off !== null ? `rests <b>${r.off} cm</b> from the call` : r.line || `${r.cm} cm, ${r.kg} kg`) : set !== null ? `weight set <b>${set.toFixed(2)}</b>` : turn.puff !== undefined ? '' : 'hold to throw';
+  const right = r && r.set ? (r.off !== null ? `rests <b>${r.off} cm</b> from the call` : r.line || `${r.cm} cm, ${r.kg} kg`) : set !== null ? `weight set <b>${set.toFixed(2)}</b>` : turn.puff !== undefined || !mine ? '' : 'hold to throw';
   return `<div class="gauge"><div class="words"><span>${name} ${call.speed.toFixed(2)} m/s</span><span>${right}</span></div><div class="track"><u style="left:${speedToGauge(call.speed) * 100}%"></u>${needle === null ? '' : `<i style="left:${needle * 100}%"></i>`}</div></div>`;
 }
 
@@ -47,10 +50,10 @@ export function buildCallCards(box) {
     strip.style.display = g.world && phase ? '' : 'none';
     let html = '';
     if (turn && (phase === 'call' || phase === 'load') && turn.prices) {
-      html = card('sweep', 'SWEEP IT', turn.prices.slim, turn.slim) + card('leave', 'LEAVE IT', turn.prices.fat, !turn.slim) + gauge(turn);
+      html = card('sweep', 'SWEEP IT', turn.prices.slim, turn.slim) + card('leave', 'LEAVE IT', turn.prices.fat, !turn.slim) + gauge(turn, !g.sides[turn.team].skip);
     } else if (turn && phase === 'run') {
       const a = turn.ahead;
-      html = (a ? card('sweep', 'SWEEP ON', a.swept, turn.offset !== null) + card('leave', 'BROOMS UP', a.left, turn.offset === null) : '') + gauge(turn);
+      html = (a ? card('sweep', 'SWEEP ON', a.swept, turn.offset !== null, turn.crew ? null : turn.puff) + card('leave', 'BROOMS UP', a.left, turn.offset === null) : '') + gauge(turn);
     } else if (turn && phase === 'rest') html = gauge(turn);
     if (html !== was) calls.innerHTML = was = html;
     if (phase) drawStrip(map, g);
