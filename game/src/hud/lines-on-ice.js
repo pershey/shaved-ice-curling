@@ -140,7 +140,7 @@ export function buildChalk(canvas, stage) {
   return (g) => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    u = w / 1280;
+    u = Math.min(w / 1280, h / 800);
     c.clearRect(0, 0, w, h);
     pinned = [];
     if (g.phase && g.turn && parts[g.phase]) parts[g.phase](g);

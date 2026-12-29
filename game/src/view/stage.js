@@ -27,7 +27,8 @@ export function buildStage(canvas) {
   const look = { x: HOUSE_VIEW.x, wide: HOUSE_VIEW.wide, wantX: HOUSE_VIEW.x, wantWide: HOUSE_VIEW.wide, shake: 0 };
 
   function place() {
-    const away = look.wide / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+    // A short, wide window sees more ice to the sides, never less from board to board.
+    const away = look.wide / (2 * Math.tan((camera.fov * Math.PI) / 360) * Math.min(1.6, camera.aspect));
     const jolt = look.shake * (Math.random() - 0.5) * 0.08;
     const midZ = 0.06;
     camera.position.set(look.x + jolt, Math.cos(TILT) * away, midZ + Math.sin(TILT) * away + jolt);
