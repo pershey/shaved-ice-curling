@@ -11,7 +11,7 @@ function whereItStops(p) {
   const { x, y } = p.rest || p;
   const gap = Math.hypot(x - TEE, y);
   if (gap < 0.35) return '<b>on the button</b>';
-  if (gap < 1.83) return `in the house, ${metres(gap)} out`;
+  if (gap < 1.83) return `${metres(gap)} from the button`;
   return x < TEE ? `guard, <b>${metres(TEE - x)} short</b>` : `${metres(x - TEE)} long`;
 }
 

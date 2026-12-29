@@ -2,7 +2,6 @@
 import { TEAMS } from '../view/teams.js';
 import { total } from '../rules/ends-and-score.js';
 import { throwerOf } from '../rules/hammer-or-scoop.js';
-import { STALLS } from '../places/stalls-table.js';
 import { PROBLEMS } from '../problems/last-stone-table.js';
 
 const HAMMER = '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="21" height="11" rx="3" fill="#c9d3dd"/><rect x="12" y="13" width="6" height="17" rx="3" fill="#e0a765"/></svg>';
@@ -12,7 +11,8 @@ const SCOOP = '<svg viewBox="0 0 32 32"><circle cx="13" cy="12" r="10" fill="#ff
 function plaque(g, team) {
   if (g.match.ends > 8) return '';
   if (g.problem) return `<em>${team ? `${PROBLEMS.indexOf(g.problem) + 1} of ${PROBLEMS.length}` : 'Last stone'}</em>`;
-  return `<em>${team ? `stall ${STALLS.indexOf(g.stall) + 1} of ${STALLS.length}` : g.stall.name}</em>`;
+  if (team === g.match.hammer && g.match.stoneNo === g.match.stonesAnEnd - 1 && g.turn && g.turn.stone) return '<em class="last">LAST STONE</em>';
+  return team === g.match.hammer ? '' : `<em>${g.stall.name}</em>`;
 }
 
 function row(g, team) {

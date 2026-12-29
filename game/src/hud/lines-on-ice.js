@@ -48,16 +48,29 @@ export function buildChalk(canvas, stage) {
     lines.forEach((l, i) => c.fillText(l, bx + w / 2, by + (19 + i * 25) * u));
   }
 
-  /** A stone that lost its coat to a knock says how wide it was and how wide it is now. */
-  function cracks(turn) {
-    for (const { stone, was } of turn.cracked || []) {
-      tag(stone.x, stone.y, ['COAT CRACKED', `${Math.round(was * 200)} cm down to ${Math.round(stone.r * 200)}`], TEAMS[stone.team].dark, 90, stone.y > 0 ? 120 : -120);
+  /** After a knock: where each stone was, how far it went, and what the hit did to its coat. */
+  function knocks(turn) {
+    if (!turn.knocked) return;
+    const cracked = turn.cracked || [];
+    for (const { stone, was } of cracked) {
+      const old = turn.before.find((b) => b.id === stone.id), went = old ? Math.hypot(stone.x - old.x, stone.y - old.y) : 0;
+      if (went > 0.45) {
+        const colour = TEAMS[stone.team].dark, reach = 1 - stone.r / went;
+        ring(old.x, old.y, was, colour, 4, [7, 8], 'rgba(255,255,255,.25)');
+        path([old.x, old.y, 0, old.x + (stone.x - old.x) * reach, old.y + (stone.y - old.y) * reach, 0], colour, 6);
+      }
+      tag(stone.x, stone.y, [went > 0.45 ? `KNOCKED ${went.toFixed(1)} m` : 'COAT CRACKED', `${Math.round(was * 200)} cm down to ${Math.round(stone.r * 200)}`], TEAMS[stone.team].dark, 90, stone.y > 0 ? 120 : -120);
     }
   }
 
-  const wide = (s) => `${Math.round(s.r * 200)} cm`;
-  /** What a forecast is worth in two words: points if it counts, otherwise how far off the tee it dies. */
-  const ending = (s) => (s.lies > 0 ? `counts ${s.lies}` : `${Math.abs(TEE - s.x).toFixed(1)} m ${s.x < TEE ? 'short' : 'long'}`);
+  const wide = (s) => `${Math.round(s.r * 200)} cm wide`;
+  /** What a forecast is worth in two words: points if it counts, otherwise how far from the button it dies. */
+  const ending = (s) => (s.lies > 0 ? `counts ${s.lies}` : s.x < TEE - 1.83 ? `${(TEE - s.x).toFixed(1)} m short` : `they count ${-s.lies}`);
+
+  /** Whose heap that is, for as long as a stone has to get past it. */
+  function heapTag(heap) {
+    if (heap) tag(heap.x, heap.y, [`${TEAMS[heap.team].name}'S SCOOP`], TEAMS[heap.team].dark, -40, heap.y > 0 ? 88 : -88);
+  }
 
   const parts = {
     scoop({ turn }) {
@@ -82,11 +95,11 @@ export function buildChalk(canvas, stage) {
     load(g) { parts.call(g); },
     run(g) {
       const { turn } = g, { ahead, stone } = turn;
-      cracks(turn);
+      knocks(turn);
       if (!ahead) return;
       const sweeping = turn.offset !== null;
-      path(ahead.left.line, LEAVE, sweeping ? 3 : 5, [4, 12]);
-      path(ahead.swept.line, SWEEP, sweeping ? 5 : 3, [4, 12]);
+      path(ahead.left.line, LEAVE, sweeping ? 5 : 7, [5, 13]);
+      path(ahead.swept.line, SWEEP, sweeping ? 7 : 5, [5, 13]);
       const { left, swept } = ahead;
       if (!left.out) {
         ring(left.x, left.y, left.r, LEAVE, 4, [8, 8], 'rgba(255,240,220,.35)');
@@ -97,10 +110,11 @@ export function buildChalk(canvas, stage) {
         tag(swept.x, swept.y, ['SWEPT', `${wide(swept)}, ${ending(swept)}`], SWEEP, 60, swept.y > 0 ? 92 : -92);
       }
       tag(stone.x, stone.y, [`${Math.round(stone.r * 200)} cm wide`], TEAMS[turn.team].dark, -130, 0);
+      heapTag(g.scooped);
     },
     rest({ turn }) {
       const { ghost, stone, report } = turn;
-      cracks(turn);
+      knocks(turn);
       if (ghost && !ghost.lost && turn.sweptFor > 0.6 && report.set && Math.hypot(ghost.rest.x - stone.x, ghost.rest.y - stone.y) > 0.4) {
         ring(ghost.rest.x, ghost.rest.y, ghost.rest.r, LEAVE, 4, [8, 8], 'rgba(255,240,220,.4)');
         tag(ghost.rest.x, ghost.rest.y, ['UNSWEPT, IT STOPS HERE', `${Math.round(ghost.rest.r * 200)} cm wide`], LEAVE, 0, ghost.rest.y > 0 ? 104 : -104);
@@ -111,12 +125,14 @@ export function buildChalk(canvas, stage) {
       const [bx, by] = at(TEE, 0, 0.16);
       turn.tapes.forEach((t, i) => {
         const { stone, cm, counts } = t, colour = counts ? TEAMS[stone.team].dark : '#5b6673';
-        const [px, py] = at(stone.x, stone.y, 0.16);
+        // The tape runs to the near edge of the stone, which is what gets measured.
+        const far = Math.hypot(stone.x - TEE, stone.y), reach = Math.max(0, 1 - stone.r / (far || 1));
+        const [px, py] = at(TEE + (stone.x - TEE) * reach, stone.y * reach, 0.16);
         c.strokeStyle = '#243447'; c.lineWidth = 9 * u; c.beginPath(); c.moveTo(bx, by); c.lineTo(px, py); c.stroke();
         c.strokeStyle = '#ffe14d'; c.lineWidth = 5 * u; c.stroke();
         ring(stone.x, stone.y, stone.r + 0.05, colour, 5);
         const out = stone.y >= 0 ? 1 : -1;
-        tag(stone.x, stone.y, [counts ? `${i + 1}: ${cm} cm` : `${cm} cm, no count`], colour, (stone.x - TEE) * 60, out * 76);
+        tag(stone.x, stone.y, [counts ? `${i + 1}: ${cm} cm to button` : `${cm} cm, no count`], colour, (stone.x - TEE) * 60, out * 76);
       });
     },
   };

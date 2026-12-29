@@ -9,7 +9,7 @@
 .call.leave h3 { color: #b0561a; }
 .gauge { flex: 1; background: var(--cream); border: calc(var(--u) * 5) solid #fff; border-radius: calc(var(--u) * 13); padding: calc(var(--u) * 7) calc(var(--u) * 13); box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 10) rgba(60, 25, 5, .4); }
 .gauge .words { display: flex; justify-content: space-between; font-size: calc(var(--u) * 20); white-space: nowrap; }
-.gauge .words b { color: #c92f17; }
+.gauge .words b { color: #137a3a; }
 .gauge .track { position: relative; height: calc(var(--u) * 27); margin-top: calc(var(--u) * 5); border-radius: calc(var(--u) * 8); background: linear-gradient(90deg, #aee3f7, #6fd08c 35%, #ffd34d 62%, #ff6b4a); overflow: hidden; }
 .gauge .track i { position: absolute; top: 0; bottom: 0; width: calc(var(--u) * 5); background: #243447; }
 .gauge .track u { position: absolute; top: 0; bottom: 0; width: calc(var(--u) * 16); margin-left: calc(var(--u) * -8); background: rgba(255, 255, 255, .8); border: calc(var(--u) * 3) solid #243447; border-radius: calc(var(--u) * 5); }

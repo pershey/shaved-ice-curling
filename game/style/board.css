@@ -32,3 +32,4 @@ canvas { position: absolute; inset: 0; width: 100vw; height: 100vh; }
 .row.t1 .left i { background: var(--lemon); }
 .row .left i.gone { background: none; border-color: rgba(255, 248, 231, .3); }
 .row .hung em { margin-left: auto; align-self: center; font-style: normal; font-size: calc(var(--u) * 17); color: var(--cream); white-space: nowrap; padding-right: calc(var(--u) * 6); }
+.row .hung em.last { background: #ffd83a; color: #5b1204; font-weight: 800; font-size: calc(var(--u) * 21); padding: calc(var(--u) * 2) calc(var(--u) * 9); border-radius: calc(var(--u) * 7); }
