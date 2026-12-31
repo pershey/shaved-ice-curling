@@ -10,7 +10,7 @@ export const tipTheScoop = {
     const team = holderOfScoop(g.match.hammer);
     g.turn = { team, scoop: null, wait: 0 };
     g.stage.follow(null);
-    g.hint = g.sides[team].skip ? '' : 'You hold the scoop. Click to tip one heap of ice: stones that cross it slow down and fatten.';
+    g.hint = g.sides[team].skip ? '' : 'You hold the scoop. Click to tip one heap of ice: a draw dies in it, and a hit limps out.';
   },
   step(g, dt, input) {
     const { turn } = g, side = g.sides[turn.team];

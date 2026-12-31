@@ -5,7 +5,7 @@ import { PROBLEMS } from '../problems/last-stone-table.js';
 import { TEAMS } from '../view/teams.js';
 import { mark, saveProgress } from '../save/keep-progress.js';
 
-const RULE = 'Curling on a giant shaved ice. <b>Sweep a stone and it stays slim and runs far. Leave it alone and it rolls itself fat</b>, up to twice as wide and twice the weight. One side holds the hammer and throws last. The other holds the scoop and tips one heap of ice wherever it wants a wall.';
+const RULE = 'Curling on a giant shaved ice. <b>Sweep a stone and it stays slim and runs far. Leave it alone and it rolls itself fat</b>, up to twice as wide and twice the weight. One side holds the hammer and throws last. The other holds the scoop and tips one heap of ice wherever it wants a wall: a draw dies in it, and no knock can clear it away.';
 
 export function buildMenus(box, g, progress, startProblem) {
   let back = null;

@@ -5,6 +5,7 @@ import { sidePull } from '../ice/sweep-bends-the-line.js';
 
 const ICE_FRICTION = 0.33;
 const PLOUGH = 0.075;
+const PACKED = 2.2, WALL = 3.2;
 const CURL = 0.082;
 export const REST_SPEED = 0.035;
 
@@ -26,6 +27,8 @@ export function slide(world, stone, dt) {
   // Ice picked up was standing still, so the stone shares its speed with it.
   v *= before / after;
   v -= (ICE_FRICTION * stall.slow + PLOUGH * stone.depth * (stone.r / 0.2) / after) * dt;
+  // A heap is a wall: it eats speed for as long as the stone is ploughing through. A draw dies in it, a hit limps out.
+  if (perMetre > PACKED) v -= WALL * Math.min(1, perMetre - PACKED) * dt;
   if (v < REST_SPEED) return settle(stone);
 
   const grip = 0.4 + 0.6 * Math.min(1, stone.depth);

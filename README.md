@@ -13,7 +13,7 @@ wide and twice the weight. So every call is a choice between a 40 cm stone that 
 that fills it.
 
 - One side holds the hammer and throws last. The other holds the scoop, and tips one heap of ice wherever it wants a
-  wall before the first stone
+  wall before the first stone. A draw dies in the heap and a hit limps out of it, and no knock can clear it away
 - Point at a mark and three calls are played out on the real sheet. Sweep it: slim and straight. Hook it: sweep one
   half of the path, and the ice left on the other half drags the stone a metre round a guard. Leave it: fat and heavy
 - Each call shows where the stone stops, how wide it ends up and what the house would count. While it runs, the skip

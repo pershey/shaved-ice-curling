@@ -3,10 +3,12 @@ import { solveThrow } from '../shot/aim-at-a-mark.js';
 import { foresee } from '../shot/slim-or-fat-call.js';
 import { guardWasTaken, guardsUnderRule } from '../rules/free-guard-rule.js';
 import { countHouse } from '../rules/count-the-house.js';
+import { afterTheHammer } from './fear-the-hammer.js';
 import { listShots } from './list-the-shots.js';
 import { readHouse } from './read-the-house.js';
 
 const KEEP_HAMMER = 12;
+const WALL_TASTE = 5, OPENING = 12;
 
 export function startThinking(world, stone, skip, { throwNo, stonesLeft, holdsHammer, lead = 0, endsLeft = 0 }) {
   return {
@@ -27,7 +29,23 @@ export function thinkOn(mind, budgetMs) {
     mind.tried++;
     if (performance.now() > until) return null;
   }
-  // The five best are played again a shade heavy and a shade light: a shot that only works perfectly is no plan.
+  if (!mind.last) mind.last = shortList(mind);
+  // Two stones left and the hammer against us: judge the short list by what survives the hammer's answer.
+  if (mind.stonesLeft === 2 && !mind.holdsHammer) {
+    for (const pick of mind.last) {
+      while (!pick.feared) {
+        pick.fear ||= afterTheHammer(mind.world, mind.stone, pick.call);
+        const step = pick.fear.next();
+        if (step.done) Object.assign(pick, { feared: true, value: step.value * 10 + pick.value * 0.1 });
+        if (performance.now() > until) return null;
+      }
+    }
+  }
+  return mind.last.sort((a, b) => b.value - a.value)[0].call;
+}
+
+/** The five best are played again a shade heavy and a shade light: a shot that only works perfectly is no plan. */
+function shortList(mind) {
   const last = mind.best.sort((a, b) => b.value - a.value).slice(0, 5);
   for (const pick of last) {
     for (const slip of [-1, 1]) {
@@ -35,7 +53,7 @@ export function thinkOn(mind, budgetMs) {
       pick.value += worth(mind, shaky) * 0.6;
     }
   }
-  return last.sort((a, b) => b.value - a.value)[0].call;
+  return last;
 }
 
 function worth(mind, call) {
@@ -51,8 +69,8 @@ function worth(mind, call) {
 function taste({ skip, stonesLeft, holdsHammer, lead, endsLeft }, call) {
   const hits = call.weight === 'draw' ? 0 : call.weight === 'tap' ? 0.7 : 1;
   const late = endsLeft <= 2 ? Math.max(-1.2, Math.min(1.2, lead * 0.4)) : 0;
-  // A wall is a plan: worth most to the scoop side, early, and to whoever is chasing.
-  const wall = call.what === 'guard' && stonesLeft > 6 ? (holdsHammer ? 0 : 1.6) + (lead < 0 ? 0.8 : 0) : 0;
+  // A wall is a plan: the scoop side opens with one, then comes in round it.
+  const wall = call.what === 'guard' && stonesLeft > OPENING ? (holdsHammer ? 0 : WALL_TASTE) + (lead < 0 ? 0.8 : 0) : 0;
   return wall + (call.slim ? skip.slim : skip.fat) + hits * (skip.hit + late - Math.min(2.6, stonesLeft * 0.26));
 }
 
