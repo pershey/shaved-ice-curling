@@ -1,10 +1,10 @@
-// Everything chalked over the ice: the two called lines, where the stone would stop swept or left, the tape at the count.
+// Everything chalked over the ice: the three called lines, where the stone would stop swept or left, the tape at the count.
 import { sheetToScreen } from '../view/stage.js';
 import { TEAMS } from '../view/teams.js';
 import { TEE } from '../rules/sheet-lines.js';
 import { SCOOP_RADIUS } from '../ice/scoop-of-ice.js';
 
-const SWEEP = '#0f7fc4', LEAVE = '#d2601a';
+const SWEEP = '#0f7fc4', LEAVE = '#d2601a', HOOK = '#7a34c4';
 
 export function buildChalk(canvas, stage) {
   const c = canvas.getContext('2d');
@@ -63,7 +63,6 @@ export function buildChalk(canvas, stage) {
     }
   }
 
-  const wide = (s) => `${Math.round(s.r * 200)} cm wide`;
   /** What a forecast is worth in two words: points if it counts, otherwise how far from the button it dies. */
   const ending = (s) => (s.lies > 0 ? `counts ${s.lies}` : s.x < TEE - 1.83 ? `${(TEE - s.x).toFixed(1)} m short` : `they count ${-s.lies}`);
 
@@ -81,15 +80,17 @@ export function buildChalk(canvas, stage) {
     call(g) {
       const { turn } = g;
       if (!turn.prices) return;
-      const { slim, fat } = turn.prices;
-      for (const [p, on, colour] of [[slim, turn.slim, SWEEP], [fat, !turn.slim, LEAVE]].sort((a, b) => a[1] - b[1])) {
+      const { slim, hook, fat } = turn.prices;
+      for (const [p, on, colour, words] of [[slim, turn.way === 'slim', SWEEP, 'SWEEP IT'], [hook, turn.way === 'hook', HOOK, 'HOOK IT'], [fat, turn.way === 'fat', LEAVE, 'LEAVE IT']].sort((a, b) => a[1] - b[1])) {
         if (!p) continue;
         path(p.line, colour, on ? 6 : 3, on ? [] : [4, 12]);
         if (!p.lost) ring(p.rest.x, p.rest.y, p.rest.r, colour, on ? 5 : 3, on ? [] : [8, 8], on ? 'rgba(255,255,255,.4)' : null);
+        if (on && !p.lost && p.lies) tag(p.rest.x, p.rest.y, [words, ending({ ...p.rest, lies: p.lies })], colour, 70, p.rest.y > 0 ? 96 : -96);
       }
+      heapTag(g.scooped);
       for (const s of g.world.stones) if (turn.safe && turn.safe.includes(s.id)) {
         ring(s.x, s.y, s.r + 0.07, '#5b6673', 4, [4, 9]);
-        if (slim?.undone || fat?.undone) tag(s.x, s.y, ['PROTECTED', 'until stone six'], '#5b6673', 0, s.y > 0 ? 88 : -88);
+        if (slim?.undone || hook?.undone || fat?.undone) tag(s.x, s.y, ['PROTECTED', 'until stone six'], '#5b6673', 0, s.y > 0 ? 88 : -88);
       }
       if (turn.mark) {
         const [px, py] = at(turn.mark.x, turn.mark.y);
@@ -108,14 +109,13 @@ export function buildChalk(canvas, stage) {
       const { left, swept } = ahead;
       if (!left.out) {
         ring(left.x, left.y, left.r, LEAVE, 4, [8, 8], 'rgba(255,240,220,.35)');
-        tag(left.x, left.y, ['LEFT ALONE', `${wide(left)}, ${ending(left)}`], LEAVE, -30, left.y > 0 ? 104 : -104);
+        tag(left.x, left.y, [`LEFT: ${ending(left)}`], LEAVE, -30, left.y > 0 ? 104 : -104);
       }
       if (!swept.out) {
         ring(swept.x, swept.y, swept.r, SWEEP, 5, [], 'rgba(220,245,255,.45)');
-        tag(swept.x, swept.y, ['SWEPT', `${wide(swept)}, ${ending(swept)}`], SWEEP, 60, swept.y > 0 ? 92 : -92);
+        tag(swept.x, swept.y, [`SWEPT: ${ending(swept)}`], SWEEP, 60, swept.y > 0 ? 92 : -92);
       }
-      tag(stone.x, stone.y, [`${Math.round(stone.r * 200)} cm wide`], TEAMS[turn.team].dark, -130, 0);
-      heapTag(g.scooped);
+      if (g.scooped && stone.x < g.scooped.x) heapTag(g.scooped);
     },
     rest({ turn }) {
       const { ghost, stone, report } = turn;

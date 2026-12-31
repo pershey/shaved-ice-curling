@@ -1,11 +1,16 @@
 // Works a call backwards: which speed and angle put this stone on that mark, swept or left alone?
 import { HACK, NEAR_HOG, TEE } from '../rules/sheet-lines.js';
 import { copyStone, copyWorld, dropCopy, tick, TICK } from '../stones/run-to-rest.js';
+import { BRUSH_REACH } from '../ice/sweep-cuts-a-lane.js';
 import { WEIGHTS, SLOWEST, FASTEST } from './weight-for-each-shot.js';
 
-/** Two calls every skip has: keep it slim the whole way, or leave it to fatten. */
+/** Three calls every skip has: keep it slim the whole way, sweep one half so it hooks, or leave it to fatten. */
 export const sweepAll = (s) => (s.x > NEAR_HOG - 0.8 ? 0 : null);
 export const leaveIt = () => null;
+const sweepHalf = (half) => (s) => (s.x > NEAR_HOG - 0.8 ? half : null);
+/** The half of the path to clear so that uneven ice and the handle pull the same way. */
+export const hookHalf = (spin) => -Math.sign(spin) * BRUSH_REACH;
+export const brushFor = (call) => (!call.slim ? leaveIt : call.half ? sweepHalf(call.half) : sweepAll);
 
 export function release(stone, speed, angle, spin) {
   stone.x = HACK; stone.y = 0;
@@ -33,11 +38,11 @@ function tryAlone(world, stone, speed, angle, spin, brush, markX) {
 }
 function tickAlone(w, run, off) { tick(w, run, off === null ? null : () => off); }
 
-export function solveThrow(world, stone, mark, weightKey, spin, slim) {
-  const brush = slim ? sweepAll : leaveIt;
+export function solveThrow(world, stone, mark, weightKey, spin, slim, half = 0) {
+  const brush = brushFor({ slim, half });
   const past = WEIGHTS.find((w) => w.key === weightKey).past;
   const stopAt = mark.x;
-  let speed = slim ? 3.0 : 3.7, angle = Math.atan2(mark.y, mark.x - HACK), lo = SLOWEST, hi = FASTEST;
+  let speed = half ? 3.9 : slim ? 3.0 : 3.7, angle = Math.atan2(mark.y, mark.x - HACK), lo = SLOWEST, hi = FASTEST;
   let got = null;
   for (let k = 0; k < 9; k++) {
     got = tryAlone(world, stone, speed, angle, spin, brush, mark.x);
@@ -58,7 +63,7 @@ export function solveThrow(world, stone, mark, weightKey, spin, slim) {
       angle += missY / (mark.x - HACK);
     }
   }
-  return { speed, angle, spin, slim, weight: weightKey, mark: { ...mark } };
+  return { speed, angle, spin, slim, half, weight: weightKey, mark: { ...mark } };
 }
 
 export { TICK, TEE };

@@ -24,7 +24,7 @@ export function buildMenus(box, g, progress, startProblem) {
     title() {
       g.leave();
       show(`<h1><b>HAMMER</b> &amp; <i>SCOOP</i></h1><p class="rule">${RULE}</p>
-        <div class="choices">${button('walk', '', 'The boardwalk', `${progress.stalls.length} of ${STALLS.length} stalls won`)}${button('problems', '', 'Last stones', `${progress.solved.length} of ${PROBLEMS.length} solved`)}${button('friend', '', 'Two players', 'One keyboard, one mouse')}${button('how', '', 'How to play', 'Mouse, keys and the two calls')}</div>
+        <div class="choices">${button('walk', '', 'The boardwalk', `${progress.stalls.length} of ${STALLS.length} stalls won`)}${button('problems', '', 'Last stones', `${progress.solved.length} of ${PROBLEMS.length} solved`)}${button('friend', '', 'Two players', 'One keyboard, one mouse')}${button('how', '', 'How to play', 'Mouse, keys and the three calls')}</div>
         <div class="foot">${lengths()}<button data-do="loud">${progress.loud ? 'Sound on' : 'Sound off'}</button></div>`, {
         walk: () => menus.stalls(false), friend: () => menus.stalls(true), problems: () => menus.problems(), how: () => menus.how(menus.title),
         ends: keep('ends', menus.title), stones: keep('stones', menus.title),
@@ -82,7 +82,7 @@ export function buildMenus(box, g, progress, startProblem) {
 
     how(after) {
       show(`<h2>How to play</h2><p class="rule">${RULE} Stones are measured from their nearest edge, so a fat one reaches further. A hard knock cracks about half its coat off and hardly moves it. The next one does.</p>
-        <ul class="keys"><li>Mouse: point at the mark</li><li>F: swap SWEEP and LEAVE</li><li>Wheel or 1-4: draw, tap, take-out, peel</li><li>Q / E or right click: turn of the handle</li><li>Hold left button or Space: throw, let go on the mark</li><li>Hold while it runs: sweep</li><li>Mouse above or below the stone, or W / S: sweep one half and it bends to the other</li><li>Shift: hurry. Esc: pause</li></ul>
+        <ul class="keys"><li>Mouse: point at the mark</li><li>F: SWEEP it slim, HOOK it round a guard, or LEAVE it to fatten</li><li>Wheel or 1-4: draw, tap, take-out, peel</li><li>Q / E or right click: turn of the handle</li><li>Hold left button or Space: throw, let go on the mark</li><li>Hold while it runs: sweep</li><li>Mouse above or below the stone, or W / S: sweep one half and it bends to the other</li><li>Shift: hurry. Esc: pause</li></ul>
         <div class="foot"><button data-do="ok">Got it</button></div>`, { ok: after });
     },
 

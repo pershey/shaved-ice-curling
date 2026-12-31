@@ -14,14 +14,15 @@ that fills it.
 
 - One side holds the hammer and throws last. The other holds the scoop, and tips one heap of ice wherever it wants a
   wall before the first stone
-- Point at a mark and both calls are played out on the real sheet: where the stone stops swept, where it stops left
-  alone, how wide it ends up and what the house would count
-- Sweep one half of the path and the ice left on the other half drags the stone round, up to a metre and a half
+- Point at a mark and three calls are played out on the real sheet. Sweep it: slim and straight. Hook it: sweep one
+  half of the path, and the ice left on the other half drags the stone a metre round a guard. Leave it: fat and heavy
+- Each call shows where the stone stops, how wide it ends up and what the house would count. While it runs, the skip
+  shouts the one that pays
 - A hard knock cracks about half a fat stone's coat off and hardly moves it. The next one does
 - Eight stalls, each shaving its ice its own way and pouring its own syrup house, and eight skips with their own habits
 - 24 last-stone problems, matches of 4 to 10 ends with the five-rock rule, and two players on one mouse
 
-Play it: `node serve.ts`, then open http://localhost:8080. Point at a mark, F swaps SWEEP and LEAVE, the wheel or
+Play it: `node serve.ts`, then open http://localhost:8080. Point at a mark, F goes round SWEEP, HOOK and LEAVE, the wheel or
 1 to 4 sets the weight, Q and E turn the handle. Hold the button and let go on the mark, then hold to sweep. Above or
 below the stone sweeps one half. Shift hurries, Esc pauses.
 

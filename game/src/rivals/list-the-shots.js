@@ -1,6 +1,7 @@
-// Every call a rival will consider: draws, freezes, fat guards, taps, take-outs and peels, each slim or fat.
+// Every call a rival will consider: draws, freezes, fat guards, taps, take-outs and peels, each slim or fat, and hooks round a guard.
 import { TEE, FAR_HOG } from '../rules/sheet-lines.js';
 import { countHouse, inHouse } from '../rules/count-the-house.js';
+import { hookHalf } from '../shot/aim-at-a-mark.js';
 import { isGuard } from '../rules/free-guard-rule.js';
 
 export function listShots(world, team, stonesLeft) {
@@ -12,6 +13,10 @@ export function listShots(world, team, stonesLeft) {
 
   call('draw', TEE - 0.05, 0, 'draw', true);
   call('draw', TEE - 0.05, 0, 'draw', false);
+  // Somebody is parked in front of the button: sweep one half and come in round them.
+  if (world.stones.some((s) => s.x < TEE - 0.7 && Math.abs(s.y) < s.r + 0.3)) {
+    for (const spin of [1, -1]) shots.push({ what: 'hook', mark: { x: TEE - 0.05, y: 0 }, weight: 'draw', slim: true, half: hookHalf(spin), spin });
+  }
   for (const [dx, dy] of [[-0.5, 0.45], [-0.5, -0.45], [0.3, 0.6], [0.3, -0.6]]) call('draw', TEE + dx, dy, 'draw', dx < 0);
 
   for (const s of world.stones) {

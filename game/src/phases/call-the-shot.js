@@ -1,6 +1,6 @@
-// The skip's call: mark, weight, turn, and whether this stone is to be kept slim or left to fatten.
+// The skip's call: mark, weight, turn, and whether this stone is kept slim, hooked round a guard or left to fatten.
 import { WEIGHTS } from '../shot/weight-for-each-shot.js';
-import { priceBothCalls, foresee } from '../shot/slim-or-fat-call.js';
+import { priceEveryCall, foresee } from '../shot/slim-or-fat-call.js';
 import { startThinking, thinkOn, throwByHand } from '../rivals/choose-the-call.js';
 import { guardsUnderRule, guardWasTaken } from '../rules/free-guard-rule.js';
 import { newGauge } from '../shot/release-gauge.js';
@@ -8,6 +8,7 @@ import { SHEET, FAR_HOG, BACK_LINE } from '../rules/sheet-lines.js';
 import { throwStone } from './sweep-it-home.js';
 
 const LOOK_AGAIN = 0.09;
+const WAYS = ['slim', 'hook', 'fat'];
 
 export const callTheShot = {
   enter(g) {
@@ -22,8 +23,8 @@ export const callTheShot = {
       turn.mark = g.lastMark ? { ...g.lastMark } : { x: 19.4, y: 0 };
       turn.weight = g.lastWeight || 'draw';
       turn.spin = g.lastSpin || 1;
-      turn.slim = g.lastSlim ?? true;
-      g.hint = 'Point at a mark. F swaps SWEEP and LEAVE. Wheel or 1-4 sets weight. Q / E turns the handle. Hold to throw.';
+      turn.way = g.lastWay || 'slim';
+      g.hint = 'Point at a mark. F goes round SWEEP, HOOK and LEAVE. Wheel or 1-4 picks the shot. Q / E turns the handle. Hold to throw.';
     }
   },
 
@@ -37,9 +38,9 @@ export const callTheShot = {
     if (!turn.call) {
       const call = thinkOn(turn.mind, 11);
       if (!call) return;
-      Object.assign(turn, { call, mark: call.mark, weight: call.weight, spin: call.spin, slim: call.slim, showFor: 0 });
+      Object.assign(turn, { call, mark: call.mark, weight: call.weight, spin: call.spin, way: call.half ? 'hook' : call.slim ? 'slim' : 'fat', showFor: 0 });
       const seen = foresee(g.world, turn.stone, call);
-      turn.prices = { [call.slim ? 'slim' : 'fat']: { call, ...seen } };
+      turn.prices = { [turn.way]: { call, ...seen } };
       g.say(g.sides[turn.team].skip, call.weight === 'draw' ? (call.slim ? 'slim' : 'fat') : 'hit');
       return;
     }
@@ -57,7 +58,7 @@ export const callTheShot = {
       };
       turn.stale = true;
     }
-    if (input.taps.has('KeyF') || input.taps.has('Tab')) set('slim', !turn.slim);
+    if (input.taps.has('KeyF') || input.taps.has('Tab')) set('way', WAYS[(WAYS.indexOf(turn.way) + 1) % 3]);
     if (input.taps.has('KeyQ')) set('spin', -1);
     if (input.taps.has('KeyE')) set('spin', 1);
     if (input.taps.has('turn')) set('spin', -turn.spin);
@@ -69,16 +70,16 @@ export const callTheShot = {
     if (turn.stale && turn.sinceLook > LOOK_AGAIN) this.price(g);
     if (input.pressed && turn.wait > 0.3) {
       this.price(g);
-      turn.call = turn.prices[turn.slim ? 'slim' : 'fat'].call;
+      turn.call = turn.prices[turn.way].call;
       turn.gauge = newGauge(turn.call);
-      Object.assign(g, { lastMark: turn.mark, lastWeight: turn.weight, lastSpin: turn.spin, lastSlim: turn.slim });
+      Object.assign(g, { lastMark: turn.mark, lastWeight: turn.weight, lastSpin: turn.spin, lastWay: turn.way });
       g.go('load');
     }
   },
 
   price(g) {
     const { turn } = g;
-    turn.prices = priceBothCalls(g.world, turn.stone, turn.mark, turn.weight, turn.spin);
+    turn.prices = priceEveryCall(g.world, turn.stone, turn.mark, turn.weight, turn.spin);
     turn.safe = guardsUnderRule(g.world.stones, turn.team, g.match.stoneNo);
     for (const p of Object.values(turn.prices)) p.undone = guardWasTaken(turn.safe, p.world.gone);
     turn.stale = false;

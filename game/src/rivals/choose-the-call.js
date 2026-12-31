@@ -21,7 +21,7 @@ export function thinkOn(mind, budgetMs) {
   const until = performance.now() + budgetMs;
   while (mind.at < mind.shots.length) {
     const shot = mind.shots[mind.at++];
-    const call = solveThrow(mind.world, mind.stone, shot.mark, shot.weight, shot.spin, shot.slim);
+    const call = solveThrow(mind.world, mind.stone, shot.mark, shot.weight, shot.spin, shot.slim, shot.half);
     call.what = shot.what;
     mind.best.push({ call, value: worth(mind, call) + taste(mind, call) });
     mind.tried++;

@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #d9a066; color: var(--ink); font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-weight: 700; user-select: none; }
 canvas { position: absolute; inset: 0; width: 100vw; height: 100vh; }
-#chalk, #scoreboard, #cards, #banner { pointer-events: none; }
+#chalk, #scoreboard, #cards, #banner, #shout { pointer-events: none; }
 #scoreboard { position: absolute; top: calc(var(--u) * 8); left: calc(var(--u) * 12); right: calc(var(--u) * 12); }
 .board { display: flex; align-items: stretch; background: #7a4a2b; border: calc(var(--u) * 4) solid #5a3218; border-radius: calc(var(--u) * 14); padding: calc(var(--u) * 5); gap: calc(var(--u) * 6); box-shadow: 0 calc(var(--u) * 5) calc(var(--u) * 12) rgba(60, 25, 5, .45); }
 .board .end { width: calc(var(--u) * 104); background: var(--cream); border-radius: calc(var(--u) * 9); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .95; }

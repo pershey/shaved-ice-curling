@@ -16,7 +16,7 @@ const HAND_STILL = 26, BOTH_SIDES = 0.4;
 export function throwStone(g, thrown) {
   const { turn, world } = g;
   turn.thrown = thrown;
-  turn.ghost = foresee(world, turn.stone, { ...thrown, slim: false });
+  turn.ghost = foresee(world, turn.stone, { ...thrown, slim: false, half: 0 });
   turn.before = world.stones.map(copyStone);
   turn.safe = guardsUnderRule(world.stones, turn.team, g.match.stoneNo);
   world.knocks = [];
@@ -60,7 +60,7 @@ export const sweepItHome = {
     turn.sinceLook += dt;
     if (turn.sinceLook > LOOK_EVERY && stone.moving && stone.x > NEAR_HOG) {
       turn.sinceLook = 0;
-      turn.ahead = turn.knocked ? null : lookAhead(world, stone, turn.offset === null ? 0 : turn.offset);
+      turn.ahead = turn.knocked ? null : lookAhead(world, stone, turn.offset === null ? turn.call.half || 0 : turn.offset);
     }
     if (allAtRest(world)) {
       turn.ahead = null;
@@ -77,9 +77,9 @@ export const sweepItHome = {
     const up = input.down.has('KeyW') || input.down.has('ArrowUp'), low = input.down.has('KeyS') || input.down.has('ArrowDown');
     if (!(input.hold || up || low) || turn.puff <= 0) return null;
     if (up !== low) return up ? -BRUSH_REACH : BRUSH_REACH;
-    // The mouse still rests on the called mark after a throw: until it moves, holding means the whole width.
+    // The mouse still rests on the called mark after a throw: until it moves, holding sweeps the way it was called.
     if (Math.hypot(input.px - turn.handAt.px, input.py - turn.handAt.py) > HAND_STILL) turn.steering = true;
-    if (!turn.steering) return 0;
+    if (!turn.steering) return turn.call.half || 0;
     const across = input.spot.y - stone.y;
     if (Math.abs(across) < BOTH_SIDES) return 0;
     return Math.sign(across) * BRUSH_REACH * Math.min(1, (Math.abs(across) - BOTH_SIDES) * 3);

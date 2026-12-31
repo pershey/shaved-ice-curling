@@ -5,7 +5,7 @@ import { NEAR_HOG } from '../rules/sheet-lines.js';
 const AGAIN = 0.45;
 
 export function newRivalSweepers(call) {
-  return { call, wait: 0, offset: call.slim ? 0 : null };
+  return { call, wait: 0, offset: call.slim ? call.half || 0 : null };
 }
 
 export function rivalBrush(crew, world, stone, dt) {

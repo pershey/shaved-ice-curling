@@ -4,6 +4,7 @@ import { startLastStone } from './modes/last-stone-day.js';
 import { buildMenus } from './modes/menus.js';
 import { buildStonesOnSheet } from './view/stones-on-sheet.js';
 import { buildScoreboard } from './hud/scoreboard.js';
+import { buildShout } from './hud/sweep-shout.js';
 import { buildCallCards } from './hud/call-cards.js';
 import { buildChalk } from './hud/lines-on-ice.js';
 import { buildBanner } from './hud/banner.js';
@@ -29,7 +30,7 @@ const g = buildMatchDay({
 });
 const input = readInput(stage, el('rink'));
 const menus = buildMenus(el('menu'), g, progress, (n) => startLastStone(g, n, progress, menus.solved));
-const scoreboard = buildScoreboard(el('scoreboard')), cards = buildCallCards(el('cards')), chalk = buildChalk(el('chalk'), stage);
+const scoreboard = buildScoreboard(el('scoreboard')), cards = buildCallCards(el('cards')), chalk = buildChalk(el('chalk'), stage), shout = buildShout(el('shout'));
 
 /** An empty rink behind the title: a fresh sheet at the first stall. */
 function idleRink() {
@@ -51,6 +52,7 @@ function frame(dt) {
   scoreboard(g);
   cards(g);
   chalk(g);
+  shout(g, dt);
   banner.step();
   input.done();
 }

@@ -9,7 +9,7 @@ export const STALLS = [
   { id: 'kinako', name: 'Kinako Steps', skip: 'rhubarb', depth: 1.25, lumpy: 0.5, sticky: 0.62, slow: 1.05, curl: 0.9, top: 0.35,
     syrup: ['#8a5a2b', '#2fa7c9', '#fff0c2'], deck: '#d8b27a', cloth: ['#b5762f', '#fff3dc'], ice: 'Dry as flour. Stones stay slim, however deep it lies.' },
   { id: 'milk', name: 'Milk Lane', skip: 'nia', depth: 0.95, lumpy: 0.3, sticky: 1.5, slow: 0.97, curl: 1, top: 0.3,
-    syrup: ['#ff9ec4', '#58b7f0', '#ffffff'], deck: '#b9c6d6', cloth: ['#6fa8ef', '#ffffff'], ice: 'Condensed milk in the mix. Everything sticks to everything.' },
+    syrup: ['#f0558f', '#1f8fe0', '#ffffff'], deck: '#b9c6d6', cloth: ['#6fa8ef', '#ffffff'], ice: 'Condensed milk in the mix. Everything sticks to everything.' },
   { id: 'grape', name: 'Grape Cellar', skip: 'tomasz', depth: 1, lumpy: 0.5, sticky: 1, slow: 1, curl: 1.65, top: 0.28,
     syrup: ['#7b4bd1', '#45c7b2', '#ffe9a8'], deck: '#7f5a3c', cloth: ['#7b4bd1', '#f3eaff'], ice: 'Swingy ice. A stone will walk a metre and a half round a wall.' },
   { id: 'ginger', name: 'Ginger Noon', skip: 'bo', depth: 0.62, lumpy: 0.3, sticky: 1, slow: 0.8, curl: 0.85, top: 0.14,
