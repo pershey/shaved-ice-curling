@@ -1,6 +1,6 @@
 // Shaved ice stands up as white crunchy relief; where a stone or a brush has been, slick blue ice shows through.
 export const ICE_UNIFORMS = /* glsl */ `
-uniform sampler2D uDepth;
+uniform sampler2D uDepth, uBrushed;
 uniform vec4 uSheet;      // x0, -half, length, width
 uniform vec3 uTwelve, uFour, uButton, uScoop;
 uniform vec4 uMarks;      // near hog, far hog, tee, back line
@@ -52,17 +52,19 @@ vec3 paint = housePaint(vSpot, (grain - 0.5) * 0.02 * shaved, syrup);
 paint *= 1.0 - 0.42 * rims(vSpot, (grain - 0.5) * 0.02 * shaved);
 vec3 white = mix(vec3(0.82, 0.92, 0.99), vec3(0.94, 0.98, 1.0), smoothstep(0.2, 0.75, grain));
 vec3 heap = mix(white, mix(paint, vec3(1.0), 0.02 + 0.16 * smoothstep(0.45, 0.85, grain)), syrup * 0.97);
-// Syrup sits on the crown and runs down in tongues, leaving white ice round the foot of the heap.
-float drizzle = smoothstep(2.3, 2.5, deep + (bumps(vSpot * 9.0) - 0.5) * 2.3);
+// Syrup sits on the crown and keeps to it, leaving white ice round the foot of the heap.
+float drizzle = smoothstep(2.25, 2.42, deep + (bumps(vSpot * 7.0) - 0.5) * 0.7);
 heap = mix(heap, mix(uScoop, vec3(1.0), 0.04 + 0.2 * smoothstep(0.5, 0.85, grain)), drizzle * 0.95);
 float gloss = bumps(vec2(vSpot.x * 0.7, vSpot.y * 3.0));
-vec3 slick = mix(vec3(0.30, 0.66, 0.86), vec3(0.47, 0.80, 0.94), gloss);
+vec3 slick = mix(vec3(0.13, 0.50, 0.80), vec3(0.27, 0.66, 0.90), gloss);
 slick = mix(slick, paint * 0.78 + vec3(0.02, 0.08, 0.12), syrup * 0.66);
 float lines = max(max(stripe(uMarks.y, vSpot.x, 0.035), stripe(uMarks.x, vSpot.x, 0.035)), max(stripe(uMarks.z, vSpot.x, 0.012), stripe(uMarks.w, vSpot.x, 0.014)));
 lines = max(lines, stripe(0.0, vSpot.y, 0.010));
 vec3 ruled = mix(vec3(0.86, 0.22, 0.24), vec3(0.75, 0.16, 0.22), 0.4);
 heap = mix(heap, ruled, lines * 0.85);
 slick = mix(slick, ruled, lines * 0.8);
+float scrubbed = texture2D(uBrushed, (vSpot - uSheet.xy) / uSheet.zw).r;
+slick = mix(slick, vec3(0.97, 1.0, 1.0), scrubbed * 0.85);
 diffuseColor.rgb = mix(slick, heap, shaved);
 `;
 

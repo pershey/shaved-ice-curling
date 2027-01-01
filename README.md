@@ -16,8 +16,10 @@ that fills it.
   wall before the first stone. A draw dies in the heap and a hit limps out of it, and no knock can clear it away
 - Point at a mark and three calls are played out on the real sheet. Sweep it: slim and straight. Hook it: sweep one
   half of the path, and the ice left on the other half drags the stone a metre round a guard. Leave it: fat and heavy
-- Each call shows where the stone stops, how wide it ends up and what the house would count. While it runs, the skip
-  shouts the one that pays
+- Each call says what it would score, how many times in ten it comes off, and what a miss usually leaves. The odds are
+  ten real throws on the real sheet, each with a slightly different slip of the hand
+- While the stone runs, the ice shows both endings: where it stops swept, where it stops left alone, and the score of
+  each. Stones that count wear their number
 - A hard knock cracks about half a fat stone's coat off and hardly moves it. The next one does
 - Eight stalls, each shaving its ice its own way and pouring its own syrup house, and eight skips with their own habits
 - 24 last-stone problems, matches of 4 to 10 ends with the five-rock rule, and two players on one mouse

@@ -10,6 +10,7 @@ export function startLastStone(g, number, progress, after) {
   const problem = PROBLEMS[number], stall = stallById(problem.stall);
   Object.assign(g, { stall, problem, lastMark: null, sides: [{ name: 'you' }, { name: 'last stone' }] });
   g.match = newMatch({ ends: 1, hammer: 0 });
+  g.match.need = problem.need;
   g.scooped = null;
   g.match.stoneNo = 15;
   g.dress(stall);

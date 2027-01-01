@@ -4,6 +4,7 @@ import { SHEET, FAR_HOG, TEE } from '../rules/sheet-lines.js';
 
 const TILT = 0.3;
 export const HOUSE_VIEW = { x: 17.72, wide: 10.1 };
+const RUN_WIDE = 11;
 
 export function buildStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -47,7 +48,8 @@ export function buildStage(canvas) {
     },
     /** Keep a running stone in the left third until the whole house is in the picture. */
     follow(stone) {
-      look.wantX = stone ? Math.max(SHEET.x0 + 4.4, Math.min(HOUSE_VIEW.x, stone.x + 2.6)) : HOUSE_VIEW.x;
+      look.wantWide = stone ? RUN_WIDE : HOUSE_VIEW.wide;
+      look.wantX = stone ? Math.max(SHEET.x0 + 4.4, Math.min(HOUSE_VIEW.x - 0.45, stone.x + 2.8)) : HOUSE_VIEW.x;
     },
     jump() { look.x = look.wantX; look.wide = look.wantWide; look.shake = 0; place(); },
     step(dt) {

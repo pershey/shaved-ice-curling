@@ -15,8 +15,8 @@ export function buildCoat(team, seed) {
       const edge = t * (1 + wave(a, 5) * 0.035 * t + lump * 0.018);
       const high = 0.92 * Math.pow(Math.max(0, 1 - Math.pow(t, 2.6)), 0.62) + lump * 0.09 * (1 - t * 0.6) + 0.04;
       at.push(Math.cos(a) * edge, i === RINGS ? 0 : high, Math.sin(a) * edge);
-      const soak = 0.66 + wave(a, 4) * 0.1 + wave(a, 9) * 0.05;
-      const c = t < soak - 0.07 ? syrup.clone().lerp(white, 0.06 + 0.12 * (lump + 1)) : t < soak + 0.03 ? pale.clone() : white.clone().multiplyScalar(0.985 + lump * 0.015);
+      const soak = 0.6 + wave(a, 4) * 0.03;
+      const c = t < soak ? syrup.clone() : t < soak + 0.12 ? pale.clone().lerp(white, 0.35) : t > 0.97 ? white.clone().multiplyScalar(0.72) : white.clone().multiplyScalar(0.985 + lump * 0.015);
       tint.push(c.r, c.g, c.b);
     }
   }

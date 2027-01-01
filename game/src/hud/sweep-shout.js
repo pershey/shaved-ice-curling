@@ -4,8 +4,8 @@ const HOLD = 0.5;
 /** Two words worth shouting, or null when both ways count the same. */
 function wordsFor({ swept, left }, sweeping) {
   const gain = (swept.out ? -9 : swept.lies) - (left.out ? -9 : left.lies);
-  if (gain > 0) return ['sweep', sweeping ? 'HURRY HARD!' : 'SWEEP!'];
-  if (gain < 0) return ['lift', sweeping ? 'BROOMS UP!' : 'LEAVE IT!'];
+  if (gain > 0) return ['sweep', sweeping ? 'HURRY HARD!' : 'SWEEP!', 'Swept, it stays slim and slides on.'];
+  if (gain < 0) return ['lift', sweeping ? 'BROOMS UP!' : 'LEAVE IT!', 'Left alone, it grows fat and stops short.'];
   return null;
 }
 
@@ -22,6 +22,6 @@ export function buildShout(box) {
     was = now;
     since = 0;
     box.className = words ? `up ${words[0]}` : '';
-    if (words) box.textContent = words[1];
+    if (words) box.innerHTML = `<b>${words[1]}</b><small>${words[2]}</small>`;
   };
 }

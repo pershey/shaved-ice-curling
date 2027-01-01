@@ -25,6 +25,11 @@ canvas { position: absolute; inset: 0; width: 100vw; height: 100vh; }
 .row .hung span.zero { opacity: .62; }
 .row .hung span.bare { background: rgba(255, 248, 231, .14); box-shadow: none; color: rgba(255, 248, 231, .6); font-size: calc(var(--u) * 17); }
 .row .hung span.now { outline: calc(var(--u) * 3) solid #ffe27a; }
+.heads { display: flex; align-items: center; height: calc(var(--u) * 17); margin-bottom: calc(var(--u) * -1); font-size: calc(var(--u) * 16); line-height: 1; color: var(--cream); }
+.heads div { margin-left: calc(var(--u) * 416); flex: 1; display: flex; gap: calc(var(--u) * 5); }
+.heads b { flex: 1; max-width: calc(var(--u) * 52); text-align: center; }
+.heads b.now { color: #ffe27a; }
+.heads em { font-style: normal; font-size: calc(var(--u) * 14); text-align: center; width: calc(var(--u) * 76); }
 .row .total { width: calc(var(--u) * 62); height: calc(var(--u) * 40); margin-left: calc(var(--u) * 7); border-radius: calc(var(--u) * 7); display: grid; place-items: center; font-size: calc(var(--u) * 35); background: #243447; color: #fff; }
 .row .left { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 3); margin-left: calc(var(--u) * 9); }
 .row .left i { width: calc(var(--u) * 15); height: calc(var(--u) * 15); border-radius: 50%; border: calc(var(--u) * 3) solid #b9c2cb; }

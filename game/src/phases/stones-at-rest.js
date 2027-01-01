@@ -2,6 +2,7 @@
 import { guardWasTaken } from '../rules/free-guard-rule.js';
 import { widthInCm, weightInKg } from '../stones/granite-and-coat.js';
 import { nameForSpeed } from '../shot/weight-for-each-shot.js';
+import { TEAMS } from '../view/teams.js';
 import { sprinkle } from '../ice/shaved-ice-sheet.js';
 
 export const stonesAtRest = {
@@ -11,6 +12,7 @@ export const stonesAtRest = {
     const gone = world.gone.find((k) => k.stone === stone);
     if (guardWasTaken(turn.safe, world.gone)) {
       world.stones = turn.before;
+      turn.trails = new Map();
       g.shout('Five-rock rule', 'That guard was protected. Everything goes back.');
       turn.report = { line: 'guard put back', off: null };
     } else {
@@ -20,7 +22,9 @@ export const stonesAtRest = {
         cm: widthInCm(stone), kg: weightInKg(stone), off: gone || call.weight !== 'draw' ? null : off,
         line: gone ? gone.why : null, taken: world.gone.filter((k) => k.stone !== stone).length,
       };
-      if (gone && !turn.report.taken) g.shout(gone.why, '');
+      const beaten = world.gone.filter((k) => k.stone.team !== turn.team).length;
+      if (beaten) g.shout(`${['', '', 'DOUBLE ', 'TRIPLE '][Math.min(3, beaten)]}TAKE-OUT!`, `${TEAMS[1 - turn.team].name} ${beaten > 1 ? `loses ${beaten} stones` : 'loses a stone'}. ${g.lying(turn.team) > 0 ? `${TEAMS[turn.team].name} counts ${g.lying(turn.team)}.` : ''}`);
+      else if (gone) g.shout(gone.why, '');
     }
     const side = g.sides[turn.team];
     const lies = g.lying(turn.team);
@@ -31,6 +35,7 @@ export const stonesAtRest = {
     g.turn.wait += dt;
     if (g.turn.wait < 1.5) return;
     sprinkle(g.world.ice, g.stall.top, g.stall.depth);
+    g.surface.brushed.wear();
     g.rise = 0;
     if (g.problem) { g.problemOver(); return; }
     g.match.stoneNo++;

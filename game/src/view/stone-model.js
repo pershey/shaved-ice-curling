@@ -9,10 +9,10 @@ function graniteTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#8f9aa6';
+  g.fillStyle = '#4d5965';
   g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 1500; i++) {
-    g.fillStyle = ['#5e6873', '#b9c2cb', '#dfe5ea', '#747f8a'][i % 4];
+    g.fillStyle = ['#3b4651', '#6b7783', '#8d99a5', '#56616d'][i % 4];
     g.fillRect((i * 47.3) % 128, (i * 83.7 + (i % 7) * 13) % 128, 1.6, 1.6);
   }
   const t = new THREE.CanvasTexture(c);
@@ -26,8 +26,8 @@ function shapes() {
   granite = new THREE.MeshStandardMaterial({ map: graniteTexture(), roughness: 0.32 });
   const side = [[0.02, 0], [0.13, 0], [0.18, 0.02], [0.2, 0.05], [0.2, 0.085], [0.185, 0.115], [0.15, 0.132], [0, 0.135]];
   bodyShape = new THREE.LatheGeometry(side.map(([x, y]) => new THREE.Vector2(x, y)), 40);
-  capShape = new THREE.CylinderGeometry(0.128, 0.14, 0.022, 36);
-  handleShape = new THREE.CapsuleGeometry(0.025, 0.13, 4, 10);
+  capShape = new THREE.CylinderGeometry(0.158, 0.17, 0.026, 40);
+  handleShape = new THREE.CapsuleGeometry(0.03, 0.15, 4, 10);
   handleShape.rotateZ(Math.PI / 2);
   postShape = new THREE.CylinderGeometry(0.02, 0.026, 0.05, 10);
 }

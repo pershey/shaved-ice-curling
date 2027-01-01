@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { BACK_LINE, FAR_HOG, NEAR_HOG, SHEET, TEE } from '../rules/sheet-lines.js';
 import { COLS, ROWS } from '../ice/shaved-ice-sheet.js';
+import { buildBrushMarks } from './brush-marks.js';
 import { ICE_COLOUR, ICE_HELPERS, ICE_NORMAL, ICE_ROUGH, ICE_UNIFORMS, ICE_VERTEX } from './ice-shader.js';
 
 export function buildIceSurface(stage) {
@@ -11,12 +12,13 @@ export function buildIceSurface(stage) {
   depth.minFilter = depth.magFilter = THREE.LinearFilter;
   stage.renderer.getContext().getExtension('OES_texture_float_linear');
 
+  const brushed = buildBrushMarks();
   const plane = new THREE.PlaneGeometry(long, wide, 580, 120);
   plane.rotateX(-Math.PI / 2);
   plane.translate(SHEET.x0 + long / 2, 0, 0);
 
   const uniforms = {
-    uDepth: { value: depth },
+    uDepth: { value: depth }, uBrushed: { value: brushed.map },
     uSheet: { value: new THREE.Vector4(SHEET.x0, -SHEET.half, long, wide) },
     uMarks: { value: new THREE.Vector4(NEAR_HOG, FAR_HOG, TEE, BACK_LINE) },
     uTwelve: { value: new THREE.Color() }, uFour: { value: new THREE.Color() }, uButton: { value: new THREE.Color() },
@@ -38,6 +40,7 @@ export function buildIceSurface(stage) {
   stage.scene.add(mesh);
 
   return {
+    brushed,
     pourSyrup([twelve, four, button]) {
       uniforms.uTwelve.value.set(twelve);
       uniforms.uFour.value.set(four);

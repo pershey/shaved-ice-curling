@@ -5,6 +5,7 @@ export function buildBanner(box) {
     show(big, small = '', seconds = 2) {
       box.innerHTML = '<h1></h1><br><p></p>';
       box.firstChild.textContent = big;
+      box.firstChild.className = big.length > 13 ? 'long' : '';
       box.lastChild.textContent = small;
       box.classList.add('up');
       until = performance.now() + seconds * 1000;

@@ -3,11 +3,12 @@ import { WEIGHTS } from '../shot/weight-for-each-shot.js';
 import { priceEveryCall, foresee } from '../shot/slim-or-fat-call.js';
 import { startThinking, thinkOn, throwByHand } from '../rivals/choose-the-call.js';
 import { guardsUnderRule, guardWasTaken } from '../rules/free-guard-rule.js';
+import { tryOnce } from '../shot/odds-of-each-call.js';
 import { newGauge } from '../shot/release-gauge.js';
 import { SHEET, FAR_HOG, BACK_LINE } from '../rules/sheet-lines.js';
 import { throwStone } from './sweep-it-home.js';
 
-const LOOK_AGAIN = 0.09;
+const LOOK_AGAIN = 0.09, ODDS_MS = 4;
 const WAYS = ['slim', 'hook', 'fat'];
 
 export const callTheShot = {
@@ -68,6 +69,9 @@ export const callTheShot = {
 
     turn.sinceLook = (turn.sinceLook || 0) + dt;
     if (turn.stale && turn.sinceLook > LOOK_AGAIN) this.price(g);
+    // While the mark stands still, spend a few milliseconds a frame finding out how often each call comes off.
+    const until = performance.now() + ODDS_MS;
+    while (!turn.stale && turn.prices && performance.now() < until && tryOnce(g.world, turn.stone, turn.prices, turn.safe));
     if (input.pressed && turn.wait > 0.3) {
       this.price(g);
       turn.call = turn.prices[turn.way].call;

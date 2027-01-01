@@ -29,7 +29,7 @@ export function throwStone(g, thrown) {
 export const sweepItHome = {
   enter(g) {
     const { turn } = g;
-    Object.assign(turn, { puff: 1, offset: null, sweptFor: 0, clock: 0, sinceLook: 1, knocked: false, cracked: [], steering: false, handAt: null });
+    Object.assign(turn, { puff: 1, offset: null, sweptFor: 0, clock: 0, sinceLook: 1, knocked: false, cracked: [], trails: new Map(), steering: false, handAt: null });
     turn.crew = g.sides[turn.team].skip ? newRivalSweepers(turn.call) : null;
     g.hint = turn.crew ? '' : 'Hold to sweep. Mouse above the stone clears its upper half, and the ice left below drags it down. Shift hurries.';
     g.sound.slideOff();
@@ -45,7 +45,9 @@ export const sweepItHome = {
       turn.offset = this.brush(g, input);
       const swept = turn.offset;
       const cleared = tick(world, stone, () => swept);
+      if (turn.knocked) this.trail(g);
       if (swept !== null && stone.moving) {
+        g.surface.brushed.scrub(stone, swept, TICK);
         turn.sweptFor += TICK;
         if (!turn.crew) turn.puff = Math.max(0, turn.puff - PUFF_A_SECOND * TICK);
         const v = Math.hypot(stone.vx, stone.vy) || 1;
@@ -83,6 +85,17 @@ export const sweepItHome = {
     const across = input.spot.y - stone.y;
     if (Math.abs(across) < BOTH_SIDES) return 0;
     return Math.sign(across) * BRUSH_REACH * Math.min(1, (Math.abs(across) - BOTH_SIDES) * 3);
+  },
+
+  /** The road every struck stone takes, kept so the picture can show it after the stones have stopped. */
+  trail({ world, turn }) {
+    for (const s of [...world.stones, ...world.gone.map((k) => k.stone)]) {
+      if (s === turn.stone) continue;
+      const old = turn.before.find((b) => b.id === s.id);
+      if (!turn.trails.has(s.id)) turn.trails.set(s.id, { stone: s, line: old ? [old.x, old.y, old.r] : [] });
+      const { line } = turn.trails.get(s.id), n = line.length;
+      if (!n || Math.hypot(s.x - line[n - 3], s.y - line[n - 2]) > 0.06) line.push(s.x, s.y, s.r);
+    }
   },
 
   knocks(g) {

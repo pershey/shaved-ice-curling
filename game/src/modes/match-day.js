@@ -32,6 +32,7 @@ export function buildMatchDay(parts) {
     freshWorld() {
       g.world = newWorld(newSheet(), g.stall);
       g.models.clear();
+      g.surface.brushed.wipe();
     },
 
     dress(stall) {

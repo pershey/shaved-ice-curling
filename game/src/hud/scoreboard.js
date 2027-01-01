@@ -17,10 +17,11 @@ function plaque(g, team) {
 
 function row(g, team) {
   const { match, sides } = g;
-  let hung = '';
+  let hung = '', heads = '';
   const measured = g.phase === 'count' && g.turn.told ? (g.turn.count.scorer === team ? g.turn.count.points : 0) : undefined;
   for (let e = 1; e <= Math.max(match.ends, match.end); e++) {
     const n = e === match.end && measured !== undefined ? measured : match.card[team][e - 1];
+    if (team === 0) heads += `<b class="${e === match.end ? 'now' : ''}">${e}</b>`;
     hung += n === undefined ? `<span class="bare${e === match.end ? ' now' : ''}">${e}</span>` : `<span class="${n ? '' : 'zero'}">${n}</span>`;
   }
   let thrown = 0;
@@ -29,7 +30,7 @@ function row(g, team) {
   let left = '';
   for (let k = 0; k < match.stonesAnEnd / 2; k++) left += `<i class="${k < thrown ? 'gone' : ''}"></i>`;
   const holds = match.hammer === team ? `<div class="holds">${HAMMER}HAMMER</div>` : `<div class="holds scoop">${SCOOP}SCOOP</div>`;
-  return `<div class="row t${team}${g.turn && g.turn.team === team ? ' on' : ''}"><div class="side"><i></i>${TEAMS[team].name}<em>${sides[team].name || ''}</em></div>${holds}<div class="hung">${hung}${plaque(g, team)}</div><div class="total">${total(match, team) + (measured || 0)}</div><div class="left">${left}</div></div>`;
+  return `${team ? '' : `<div class="heads"><div>${heads}</div><em>TOTAL</em><em>STONES</em></div>`}<div class="row t${team}${g.turn && g.turn.team === team ? ' on' : ''}"><div class="side"><i></i>${TEAMS[team].name}<em>${sides[team].name || ''}</em></div>${holds}<div class="hung">${hung}${plaque(g, team)}</div><div class="total">${total(match, team) + (measured || 0)}</div><div class="left">${left}</div></div>`;
 }
 
 export function buildScoreboard(box) {
