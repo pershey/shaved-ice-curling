@@ -1,5 +1,6 @@
 // Renderer, noon sun and the camera that looks almost straight down on the sheet.
 import * as THREE from 'three';
+import { bakeNoonSky } from './noon-sky.js';
 import { SHEET, FAR_HOG, TEE } from '../rules/sheet-lines.js';
 
 const TILT = 0.3;
@@ -13,10 +14,11 @@ export function buildStage(canvas) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#d9a066');
+  const sky = bakeNoonSky(renderer);
   const camera = new THREE.PerspectiveCamera(24, 1.6, 1, 80);
 
-  scene.add(new THREE.HemisphereLight('#eaf6ff', '#ffd9a8', 1.55));
-  const sun = new THREE.DirectionalLight('#fff1d6', 2.5);
+  scene.add(new THREE.HemisphereLight('#eaf6ff', '#ffe2bd', 1.25));
+  const sun = new THREE.DirectionalLight('#fff1d6', 2.75);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 30 });
@@ -39,7 +41,7 @@ export function buildStage(canvas) {
   }
 
   return {
-    renderer, scene, camera, look,
+    renderer, scene, camera, look, sky,
     resize(w, h) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;

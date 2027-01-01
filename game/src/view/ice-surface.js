@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BACK_LINE, FAR_HOG, NEAR_HOG, SHEET, TEE } from '../rules/sheet-lines.js';
 import { COLS, ROWS } from '../ice/shaved-ice-sheet.js';
 import { buildBrushMarks } from './brush-marks.js';
-import { ICE_COLOUR, ICE_HELPERS, ICE_NORMAL, ICE_ROUGH, ICE_UNIFORMS, ICE_VERTEX } from './ice-shader.js';
+import { ICE_COLOUR, ICE_HELPERS, ICE_NORMAL, ICE_ROUGH, ICE_SHADE, ICE_UNIFORMS, ICE_VERTEX } from './ice-shader.js';
 
 export function buildIceSurface(stage) {
   const long = SHEET.x1 - SHEET.x0, wide = SHEET.half * 2;
@@ -32,7 +32,8 @@ export function buildIceSurface(stage) {
       .replace('#include <common>', '#include <common>' + ICE_UNIFORMS + ICE_HELPERS)
       .replace('#include <color_fragment>', ICE_COLOUR)
       .replace('#include <roughnessmap_fragment>', ICE_ROUGH)
-      .replace('#include <normal_fragment_maps>', ICE_NORMAL);
+      .replace('#include <normal_fragment_maps>', ICE_NORMAL)
+      .replace('#include <opaque_fragment>', ICE_SHADE);
   };
   const mesh = new THREE.Mesh(plane, material);
   mesh.receiveShadow = true;

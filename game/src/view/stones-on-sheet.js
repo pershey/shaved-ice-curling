@@ -11,7 +11,7 @@ export function buildStonesOnSheet(stage) {
         live.add(s.id);
         let m = models.get(s.id);
         if (!m) {
-          m = buildStoneModel(s);
+          m = buildStoneModel(s, stage.sky);
           m.r = s.r;
           models.set(s.id, m);
           stage.scene.add(m.all);
